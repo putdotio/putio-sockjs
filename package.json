@@ -61,7 +61,7 @@
   "devDependencies": {
     "@types/node": "^26.1.0",
     "@types/sockjs-client": "^1.1.1",
-    "@uinaf/oxlint-config": "1.0.0",
+    "@uinaf/oxlint-config": "1.0.1",
     "@vitest/coverage-v8": "catalog:",
     "fast-check": "4.11.0",
     "knip": "^6.24.0",
