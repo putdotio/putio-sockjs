@@ -4,6 +4,23 @@ import createSocketEventHandler from "./socketEventHandler";
 import type { EventMap } from "./types";
 import { TestSocket } from "../test/socket";
 
+const fixture = () => {
+  const socket = new TestSocket();
+  const eventEmitter = createNanoEvents<EventMap>();
+  const reconnect = vi.fn();
+  const onConnect = vi.fn();
+
+  const handler = createSocketEventHandler({
+    token: "TOKEN",
+    socket,
+    eventEmitter,
+    reconnect,
+    onConnect,
+  });
+
+  return { socket, eventEmitter, reconnect, onConnect, handler };
+};
+
 describe("socket event handler", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
@@ -11,21 +28,6 @@ describe("socket event handler", () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
-
-  const fixture = () => {
-    const socket = new TestSocket();
-    const eventEmitter = createNanoEvents<EventMap>();
-    const reconnect = vi.fn();
-    const onConnect = vi.fn();
-    const handler = createSocketEventHandler({
-      token: "TOKEN",
-      socket,
-      eventEmitter,
-      reconnect,
-      onConnect,
-    });
-    return { socket, eventEmitter, reconnect, onConnect, handler };
-  };
 
   it("delivers messages and warns for malformed payloads", () => {
     const { socket, eventEmitter } = fixture();
@@ -51,7 +53,7 @@ describe("socket event handler", () => {
     socket.dispatchEvent(new Event("heartbeat"));
     vi.advanceTimersByTime(11_000);
     expect(reconnect).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1_000);
+    vi.advanceTimersByTime(1000);
     oldError?.(Object.assign(new Event("error"), { code: "ECONNREFUSED" }));
     oldClose?.(new CloseEvent("close", { code: 1006 }));
     expect(socket.close).toHaveBeenCalledTimes(1);

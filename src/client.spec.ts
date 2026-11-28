@@ -9,20 +9,28 @@ const fixture = () => {
   const sockets: Array<TestSocket> = [];
   const createdAt: Array<number> = [];
   const emitter = createNanoEvents<EventMap>();
+
   const client = createClientFactoryWithDependencies(
     () => emitter,
     () => {
       const socket = new TestSocket();
       sockets.push(socket);
       createdAt.push(Date.now());
+
       return socket;
     },
   )({ token: "fixture-token" });
+
   const latest = () => {
     const socket = sockets.at(-1);
-    if (!socket) throw new Error("Missing socket");
+
+    if (!socket) {
+      throw new Error("Missing socket");
+    }
+
     return socket;
   };
+
   return { client, sockets, latest, createdAt };
 };
 
@@ -57,10 +65,14 @@ describe("socket lifecycle", () => {
     async (kind) => {
       const { client, latest, sockets } = fixture();
       latest().open();
+
       if (kind === "explicit") {
         client.close();
         client.close();
-      } else latest().end(kind);
+      } else {
+        latest().end(kind);
+      }
+
       expect(vi.getTimerCount()).toBe(0);
       await vi.advanceTimersByTimeAsync(120_000);
       expect(sockets).toHaveLength(1);
@@ -72,6 +84,7 @@ describe("socket lifecycle", () => {
     latest().end(1006);
     await vi.advanceTimersByTimeAsync(0);
     expect(sockets).toHaveLength(2);
+
     for (let attempt = 1; attempt < 10; attempt++) {
       latest().refuse();
       const delay = 100 * 2 ** (attempt - 1);
@@ -80,24 +93,31 @@ describe("socket lifecycle", () => {
       await vi.advanceTimersByTimeAsync(1);
       expect(sockets).toHaveLength(attempt + 2);
     }
+
     latest().end(1006);
     await vi.advanceTimersByTimeAsync(120_000);
     expect(sockets).toHaveLength(11);
-    expect(createdAt).toEqual([0, 0, 100, 300, 700, 1500, 3100, 6300, 12700, 25500, 51100]);
+    expect(createdAt).toEqual([0, 0, 100, 300, 700, 1500, 3100, 6300, 12_700, 25_500, 51_100]);
     expect(vi.getTimerCount()).toBe(0);
   });
 
   it("bounds synchronous socket construction failures without unhandled rejections", async () => {
     const socket = new TestSocket();
     const emitter = createNanoEvents<EventMap>();
+
     const createSocket = vi.fn(() => {
-      if (createSocket.mock.calls.length > 1) throw new Error("Connection setup failed");
+      if (createSocket.mock.calls.length > 1) {
+        throw new Error("Connection setup failed");
+      }
+
       return socket;
     });
+
     const client = createClientFactoryWithDependencies(
       () => emitter,
       createSocket,
     )({ token: "fixture-token" });
+
     const error = vi.fn();
     client.on("error", error);
     socket.end(1006);
@@ -129,8 +149,13 @@ describe("socket lifecycle", () => {
     const { client, latest, sockets } = fixture();
     latest().end(1006);
     await vi.advanceTimersByTimeAsync(0);
-    if (kind === "explicit") client.close();
-    else latest().end(kind);
+
+    if (kind === "explicit") {
+      client.close();
+    } else {
+      latest().end(kind);
+    }
+
     await vi.advanceTimersByTimeAsync(120_000);
     expect(sockets).toHaveLength(2);
     expect(vi.getTimerCount()).toBe(0);
@@ -184,8 +209,6 @@ describe("socket lifecycle", () => {
     expect(sockets).toHaveLength(2);
   });
 
-  // The backoff schedule creates sockets at 0, 0, 100, 300, 700, then 1500 ms,
-  // so no 1000 ms window can hold more than 5 creations.
   const step = fc.oneof(
     { weight: 5, arbitrary: fc.constant({ kind: "open" } as const) },
     {
@@ -221,24 +244,37 @@ describe("socket lifecycle", () => {
         vi.setSystemTime(0);
         const { client, latest, sockets, createdAt } = fixture();
         let socketsAtClose: number | undefined;
+
         for (const s of steps) {
-          if (s.kind === "open") latest().open();
-          else if (s.kind === "end") latest().end(s.code);
-          else if (s.kind === "refuse") latest().refuse();
-          else if (s.kind === "heartbeat") latest().dispatchEvent(new Event("heartbeat"));
-          else if (s.kind === "wait") await vi.advanceTimersByTimeAsync(s.ms);
-          else {
+          if (s.kind === "open") {
+            latest().open();
+          } else if (s.kind === "end") {
+            latest().end(s.code);
+          } else if (s.kind === "refuse") {
+            latest().refuse();
+          } else if (s.kind === "heartbeat") {
+            latest().dispatchEvent(new Event("heartbeat"));
+          } else if (s.kind === "wait") {
+            await vi.advanceTimersByTimeAsync(s.ms);
+          } else {
             client.close();
             socketsAtClose ??= sockets.length;
           }
+
           await vi.advanceTimersByTimeAsync(0);
         }
+
         await vi.advanceTimersByTimeAsync(120_000);
+
         for (const [i, start] of createdAt.entries()) {
           const inWindow = createdAt.slice(i).filter((t) => t < start + 1000).length;
           expect(inWindow).toBeLessThanOrEqual(5);
         }
-        if (socketsAtClose !== undefined) expect(sockets).toHaveLength(socketsAtClose);
+
+        if (socketsAtClose !== undefined) {
+          expect(sockets).toHaveLength(socketsAtClose);
+        }
+
         client.close();
       }),
       { numRuns: 1000 },

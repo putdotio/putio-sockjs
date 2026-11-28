@@ -1,4 +1,5 @@
-import { type Mock, vi } from "vite-plus/test";
+import { vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
 
 export class TestSocket extends EventTarget implements WebSocket {
   readonly CONNECTING = 0;

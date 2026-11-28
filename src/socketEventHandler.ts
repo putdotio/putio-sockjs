@@ -5,6 +5,7 @@ import type { EventMap, SocketEvent } from "./types";
 
 export const HEARTBEAT_INTERVAL_IN_SECONDS = 10;
 const HEARTBEAT_LATENCY_ASSUMPTION_IN_SECONDS = 2;
+
 const HEARTBEAT_TIMER =
   (HEARTBEAT_INTERVAL_IN_SECONDS + HEARTBEAT_LATENCY_ASSUMPTION_IN_SECONDS) * 1000;
 
@@ -27,7 +28,10 @@ const createSocketEventHandler = ({
   let pingTimeout: ReturnType<typeof setTimeout> | undefined;
 
   const setPingTimeout = () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     clearTimeout(pingTimeout);
     pingTimeout = setTimeout(closeConnectionAndReconnect, HEARTBEAT_TIMER);
   };
@@ -43,32 +47,49 @@ const createSocketEventHandler = ({
   };
 
   const close = () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     cleanup();
-    // Closing SockJS is asynchronous. Keep only its final disconnect event.
     socket.onclose = (event) => {
       socket.onclose = null;
       eventEmitter.emit(EVENT_TYPE.DISCONNECT, event);
     };
-    if (socket.readyState < 2) socket.close();
+
+    if (socket.readyState < 2) {
+      socket.close();
+    }
   };
 
   const closeConnectionAndReconnect = () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     close();
     reconnect();
   };
 
   socket.onopen = () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     setPingTimeout();
     socket.send(token);
     eventEmitter.emit(EVENT_TYPE.CONNECT);
-    if (active) onConnect();
+
+    if (active) {
+      onConnect();
+    }
   };
 
   socket.onclose = (event) => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     cleanup();
     eventEmitter.emit(EVENT_TYPE.DISCONNECT, event);
 
@@ -76,26 +97,35 @@ const createSocketEventHandler = ({
       event.code > 1000 &&
       event.code < 4000 &&
       event.code !== WEBSOCKET_CLOSEEVENT_CODE.SERVER_ERROR
-    )
+    ) {
       reconnect();
-    else onStop();
+    } else {
+      onStop();
+    }
   };
 
   socket.onerror = (event) => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     eventEmitter.emit(EVENT_TYPE.ERROR);
+
     if ("code" in event && event.code === WEBSOCKET_ERROREVENT_CODE.CONNECTION_REFUSED) {
       closeConnectionAndReconnect();
     }
   };
 
   socket.onmessage = (e) => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     try {
       const data = JSON.parse(e.data) as SocketEvent;
       eventEmitter.emit(data.type, data.value);
-    } catch (e) {
-      console.warn(`Could not deserialize message payload: `, e);
+    } catch (error) {
+      console.warn(`Could not deserialize message payload: `, error);
     }
   };
 

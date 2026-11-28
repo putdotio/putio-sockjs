@@ -1,4 +1,5 @@
-import { createNanoEvents, type Emitter } from "nanoevents";
+import { createNanoEvents } from "nanoevents";
+import type { Emitter } from "nanoevents";
 import SockJS from "sockjs-client";
 import { DEFAULT_API_URL } from "./constants";
 import createSocketEventHandler, { HEARTBEAT_INTERVAL_IN_SECONDS } from "./socketEventHandler";
@@ -6,8 +7,6 @@ import type { EventMap, SocketEvent } from "./types";
 
 export type PutioSocketClientConfig = { url?: string; token: string };
 
-// A connection must outlive one server heartbeat interval before it resets the
-// retry budget, so a server that accepts and then drops connections still backs off.
 const STABLE_CONNECTION_MS = HEARTBEAT_INTERVAL_IN_SECONDS * 1000;
 
 export const createClientFactoryWithDependencies =
@@ -39,25 +38,40 @@ export const createClientFactoryWithDependencies =
         onStop: stop,
         onConnect: () => {
           connectedAt = Date.now();
-          if (isReconnect && !stopped) eventEmitter.emit("reconnect");
+
+          if (isReconnect && !stopped) {
+            eventEmitter.emit("reconnect");
+          }
         },
       });
 
     const reconnect = () => {
-      if (stopped || reconnectTimer !== undefined) return;
-      if (connectedAt !== undefined && Date.now() - connectedAt >= STABLE_CONNECTION_MS)
-        reconnectAttempts = 0;
-      connectedAt = undefined;
-      if (reconnectAttempts === 10) {
-        stop();
+      if (stopped || reconnectTimer !== undefined) {
         return;
       }
-      // Preserve the previous backoff defaults while owning a cancellable timer.
+
+      if (connectedAt !== undefined && Date.now() - connectedAt >= STABLE_CONNECTION_MS) {
+        reconnectAttempts = 0;
+      }
+
+      connectedAt = undefined;
+
+      if (reconnectAttempts === 10) {
+        stop();
+
+        return;
+      }
+
       const delay = reconnectAttempts === 0 ? 0 : 100 * 2 ** (reconnectAttempts - 1);
       reconnectTimer = setTimeout(() => {
         reconnectTimer = undefined;
-        if (stopped) return;
+
+        if (stopped) {
+          return;
+        }
+
         reconnectAttempts++;
+
         try {
           socket = createWebSocket(url);
           handler = attach(true);
@@ -74,16 +88,20 @@ export const createClientFactoryWithDependencies =
       on: <K extends keyof EventMap>(event: K, cb: EventMap[K]) => eventEmitter.on(event, cb),
       send: (payload: SocketEvent) => socket.send(JSON.stringify(payload)),
       close: () => {
-        if (stopped) return;
+        if (stopped) {
+          return;
+        }
+
         stop();
         handler.close();
       },
     };
   };
 
+const createEventEmitter = () => createNanoEvents<EventMap>();
+const createWebSocket = (url: string) => new SockJS(url);
+
 const createClientFactory = () => {
-  const createEventEmitter = () => createNanoEvents<EventMap>();
-  const createWebSocket = (url: string) => new SockJS(url);
   return createClientFactoryWithDependencies(createEventEmitter, createWebSocket);
 };
 

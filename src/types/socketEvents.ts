@@ -1,5 +1,5 @@
-import { EVENT_TYPE } from "./eventType";
-import { IAccountInfo, Transfer } from "@putdotio/api-client";
+import type { EVENT_TYPE } from "./eventType";
+import type { IAccountInfo, Transfer } from "@putdotio/api-client";
 
 export interface SocketEvents {
   Custom: {
