@@ -53,7 +53,7 @@ describe("socket event handler", () => {
     socket.dispatchEvent(new Event("heartbeat"));
     vi.advanceTimersByTime(11_000);
     expect(reconnect).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1_000);
+    vi.advanceTimersByTime(1000);
     oldError?.(Object.assign(new Event("error"), { code: "ECONNREFUSED" }));
     oldClose?.(new CloseEvent("close", { code: 1006 }));
     expect(socket.close).toHaveBeenCalledTimes(1);

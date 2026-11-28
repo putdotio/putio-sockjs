@@ -26,7 +26,6 @@ export default defineConfig({
       "uinaf/no-comments": "off",
       "unicorn/catch-error-name": "off",
       "unicorn/consistent-function-scoping": "off",
-      "unicorn/numeric-separators-style": "off",
     },
   },
   pack: {

@@ -97,7 +97,7 @@ describe("socket lifecycle", () => {
     latest().end(1006);
     await vi.advanceTimersByTimeAsync(120_000);
     expect(sockets).toHaveLength(11);
-    expect(createdAt).toEqual([0, 0, 100, 300, 700, 1500, 3100, 6300, 12700, 25500, 51100]);
+    expect(createdAt).toEqual([0, 0, 100, 300, 700, 1500, 3100, 6300, 12_700, 25_500, 51_100]);
     expect(vi.getTimerCount()).toBe(0);
   });
 
