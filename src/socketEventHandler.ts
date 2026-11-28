@@ -125,8 +125,8 @@ const createSocketEventHandler = ({
     try {
       const data = JSON.parse(e.data) as SocketEvent;
       eventEmitter.emit(data.type, data.value);
-    } catch (e) {
-      console.warn(`Could not deserialize message payload: `, e);
+    } catch (error) {
+      console.warn(`Could not deserialize message payload: `, error);
     }
   };
 

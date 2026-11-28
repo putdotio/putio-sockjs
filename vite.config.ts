@@ -24,7 +24,6 @@ export default defineConfig({
       "typescript/no-unsafe-argument": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "uinaf/no-comments": "off",
-      "unicorn/catch-error-name": "off",
       "unicorn/consistent-function-scoping": "off",
     },
   },
