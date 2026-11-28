@@ -101,10 +101,10 @@ export const createClientFactoryWithDependencies =
     };
   };
 
-const createClientFactory = () => {
-  const createEventEmitter = () => createNanoEvents<EventMap>();
-  const createWebSocket = (url: string) => new SockJS(url);
+const createEventEmitter = () => createNanoEvents<EventMap>();
+const createWebSocket = (url: string) => new SockJS(url);
 
+const createClientFactory = () => {
   return createClientFactoryWithDependencies(createEventEmitter, createWebSocket);
 };
 
