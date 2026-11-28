@@ -95,7 +95,9 @@ try {
 
     const closeSocket = async (socket, code) => {
       await page.evaluate(() => {
-        window.disconnected = new Promise((resolve) => window.client.on("disconnect", resolve));
+        window.disconnected = new Promise((resolve) => {
+          window.client.on("disconnect", resolve);
+        });
       });
       socket.send(`c[${code},"fixture close"]`);
       await page.evaluate(() => window.disconnected);
@@ -117,7 +119,11 @@ try {
       });
       await page.clock.runFor(1);
       const initial = await waitSocket(1);
-      const authenticated = new Promise((resolve) => initial.onMessage(resolve));
+
+      const authenticated = new Promise((resolve) => {
+        initial.onMessage(resolve);
+      });
+
       initial.send("o");
       assert(
         (await authenticated) === '["fixture-token"]',
@@ -137,7 +143,10 @@ try {
           await closeSocket(sockets[1], 1006);
           await page.evaluate(() => window.client.close());
         } else if (mode === "reconnect-success") {
-          const authenticatedAgain = new Promise((resolve) => sockets[1].onMessage(resolve));
+          const authenticatedAgain = new Promise((resolve) => {
+            sockets[1].onMessage(resolve);
+          });
+
           sockets[1].send("o");
           assert(
             (await authenticatedAgain) === '["fixture-token"]',
