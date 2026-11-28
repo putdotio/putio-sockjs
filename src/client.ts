@@ -7,8 +7,6 @@ import type { EventMap, SocketEvent } from "./types";
 
 export type PutioSocketClientConfig = { url?: string; token: string };
 
-// A connection must outlive one server heartbeat interval before it resets the
-// retry budget, so a server that accepts and then drops connections still backs off.
 const STABLE_CONNECTION_MS = HEARTBEAT_INTERVAL_IN_SECONDS * 1000;
 
 export const createClientFactoryWithDependencies =
@@ -64,7 +62,6 @@ export const createClientFactoryWithDependencies =
         return;
       }
 
-      // Preserve the previous backoff defaults while owning a cancellable timer.
       const delay = reconnectAttempts === 0 ? 0 : 100 * 2 ** (reconnectAttempts - 1);
       reconnectTimer = setTimeout(() => {
         reconnectTimer = undefined;

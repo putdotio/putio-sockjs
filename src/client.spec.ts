@@ -209,8 +209,6 @@ describe("socket lifecycle", () => {
     expect(sockets).toHaveLength(2);
   });
 
-  // The backoff schedule creates sockets at 0, 0, 100, 300, 700, then 1500 ms,
-  // so no 1000 ms window can hold more than 5 creations.
   const step = fc.oneof(
     { weight: 5, arbitrary: fc.constant({ kind: "open" } as const) },
     {

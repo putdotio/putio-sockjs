@@ -52,7 +52,6 @@ const createSocketEventHandler = ({
     }
 
     cleanup();
-    // Closing SockJS is asynchronous. Keep only its final disconnect event.
     socket.onclose = (event) => {
       socket.onclose = null;
       eventEmitter.emit(EVENT_TYPE.DISCONNECT, event);

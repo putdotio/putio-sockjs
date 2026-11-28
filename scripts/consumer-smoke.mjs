@@ -122,8 +122,6 @@ const tests = [
                 module: "NodeNext",
                 moduleResolution: "NodeNext",
                 noEmit: true,
-                // @putdotio/api-client ships declaration files that reference
-                // untyped transitive modules; consumers need skipLibCheck.
                 skipLibCheck: true,
                 strict: true,
                 target: "ES2022",

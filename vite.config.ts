@@ -15,9 +15,6 @@ export default defineConfig({
     extends: [uinaf],
     env,
     ignorePatterns,
-    rules: {
-      "uinaf/no-comments": "off",
-    },
     overrides: [
       {
         files: ["src/socketEventHandler.ts"],
