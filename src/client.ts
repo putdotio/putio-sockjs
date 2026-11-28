@@ -7,6 +7,7 @@ import type { EventMap, SocketEvent } from "./types";
 
 export type PutioSocketClientConfig = { url?: string; token: string };
 
+// SAFETY: a connection must outlive one heartbeat before it resets the retry budget, so a server that accepts then drops still backs off.
 const STABLE_CONNECTION_MS = HEARTBEAT_INTERVAL_IN_SECONDS * 1000;
 
 export const createClientFactoryWithDependencies =
