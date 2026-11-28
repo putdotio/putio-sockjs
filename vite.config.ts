@@ -16,13 +16,31 @@ export default defineConfig({
     env,
     ignorePatterns,
     rules: {
-      "anti-slop/require-safety-comment-for-type-assertion": "off",
-      "no-console": "off",
-      "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unsafe-argument": "off",
-      "typescript/no-unsafe-type-assertion": "off",
       "uinaf/no-comments": "off",
     },
+    overrides: [
+      {
+        files: ["src/socketEventHandler.ts"],
+        rules: {
+          "anti-slop/require-safety-comment-for-type-assertion": "off",
+          "no-console": "off",
+          "typescript/no-unsafe-argument": "off",
+          "typescript/no-unsafe-type-assertion": "off",
+        },
+      },
+      {
+        files: ["src/types/socketEvents.ts"],
+        rules: {
+          "quality/no-unsafe-dictionary-type": "off",
+        },
+      },
+      {
+        files: ["scripts/**"],
+        rules: {
+          "no-console": "off",
+        },
+      },
+    ],
   },
   pack: {
     clean: true,
