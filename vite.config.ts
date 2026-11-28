@@ -21,7 +21,6 @@ export default defineConfig({
       "no-console": "off",
       "no-promise-executor-return": "off",
       "quality/no-unsafe-dictionary-type": "off",
-      "typescript/consistent-type-imports": "off",
       "typescript/no-unsafe-argument": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "uinaf/no-comments": "off",

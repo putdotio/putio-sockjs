@@ -1,4 +1,4 @@
-import { EVENT_TYPE } from "./eventType";
+import type { EVENT_TYPE } from "./eventType";
 import type { SocketEvents } from "./socketEvents";
 
 export type EventMap = {
