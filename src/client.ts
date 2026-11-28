@@ -39,14 +39,19 @@ export const createClientFactoryWithDependencies =
         onStop: stop,
         onConnect: () => {
           connectedAt = Date.now();
-          if (isReconnect && !stopped) eventEmitter.emit("reconnect");
+          if (isReconnect && !stopped) {
+            eventEmitter.emit("reconnect");
+          }
         },
       });
 
     const reconnect = () => {
-      if (stopped || reconnectTimer !== undefined) return;
-      if (connectedAt !== undefined && Date.now() - connectedAt >= STABLE_CONNECTION_MS)
+      if (stopped || reconnectTimer !== undefined) {
+        return;
+      }
+      if (connectedAt !== undefined && Date.now() - connectedAt >= STABLE_CONNECTION_MS) {
         reconnectAttempts = 0;
+      }
       connectedAt = undefined;
       if (reconnectAttempts === 10) {
         stop();
@@ -56,7 +61,9 @@ export const createClientFactoryWithDependencies =
       const delay = reconnectAttempts === 0 ? 0 : 100 * 2 ** (reconnectAttempts - 1);
       reconnectTimer = setTimeout(() => {
         reconnectTimer = undefined;
-        if (stopped) return;
+        if (stopped) {
+          return;
+        }
         reconnectAttempts++;
         try {
           socket = createWebSocket(url);
@@ -74,7 +81,9 @@ export const createClientFactoryWithDependencies =
       on: <K extends keyof EventMap>(event: K, cb: EventMap[K]) => eventEmitter.on(event, cb),
       send: (payload: SocketEvent) => socket.send(JSON.stringify(payload)),
       close: () => {
-        if (stopped) return;
+        if (stopped) {
+          return;
+        }
         stop();
         handler.close();
       },

@@ -8,7 +8,9 @@ import { build } from "vite";
 const workspace = mkdtempSync(join(tmpdir(), "putio-socket-browser-"));
 let browser;
 const assert = (condition, message) => {
-  if (!condition) throw new Error(message);
+  if (!condition) {
+    throw new Error(message);
+  }
 };
 try {
   execFileSync("npm", ["pack", "--pack-destination", workspace], { stdio: "inherit" });
@@ -71,7 +73,9 @@ try {
       nextSocket = undefined;
     });
     const waitSocket = (count) => {
-      if (sockets.length >= count) return Promise.resolve(sockets[count - 1]);
+      if (sockets.length >= count) {
+        return Promise.resolve(sockets[count - 1]);
+      }
       return new Promise((resolve, reject) => {
         const timer = setTimeout(
           () => reject(new Error(`Missing socket ${count} in ${mode}`)),
@@ -99,8 +103,9 @@ try {
           token: "fixture-token",
           url: "https://socket.invalid/socket",
         });
-        for (const name of ["connect", "reconnect", "disconnect", "error"])
+        for (const name of ["connect", "reconnect", "disconnect", "error"]) {
           window.client.on(name, () => window.events.push(name));
+        }
       });
       await page.clock.runFor(1);
       const initial = await waitSocket(1);
@@ -110,9 +115,11 @@ try {
         (await authenticated) === '["fixture-token"]',
         "SockJS authentication payload changed",
       );
-      if (mode === "explicit") await page.evaluate(() => window.client.close());
-      else if (mode === "terminal") await closeSocket(initial, 4001);
-      else {
+      if (mode === "explicit") {
+        await page.evaluate(() => window.client.close());
+      } else if (mode === "terminal") {
+        await closeSocket(initial, 4001);
+      } else {
         await closeSocket(initial, 1006);
         await page.clock.runFor(0);
         await waitSocket(2);

@@ -20,7 +20,9 @@ const fixture = () => {
   )({ token: "fixture-token" });
   const latest = () => {
     const socket = sockets.at(-1);
-    if (!socket) throw new Error("Missing socket");
+    if (!socket) {
+      throw new Error("Missing socket");
+    }
     return socket;
   };
   return { client, sockets, latest, createdAt };
@@ -60,7 +62,9 @@ describe("socket lifecycle", () => {
       if (kind === "explicit") {
         client.close();
         client.close();
-      } else latest().end(kind);
+      } else {
+        latest().end(kind);
+      }
       expect(vi.getTimerCount()).toBe(0);
       await vi.advanceTimersByTimeAsync(120_000);
       expect(sockets).toHaveLength(1);
@@ -91,7 +95,9 @@ describe("socket lifecycle", () => {
     const socket = new TestSocket();
     const emitter = createNanoEvents<EventMap>();
     const createSocket = vi.fn(() => {
-      if (createSocket.mock.calls.length > 1) throw new Error("Connection setup failed");
+      if (createSocket.mock.calls.length > 1) {
+        throw new Error("Connection setup failed");
+      }
       return socket;
     });
     const client = createClientFactoryWithDependencies(
@@ -129,8 +135,11 @@ describe("socket lifecycle", () => {
     const { client, latest, sockets } = fixture();
     latest().end(1006);
     await vi.advanceTimersByTimeAsync(0);
-    if (kind === "explicit") client.close();
-    else latest().end(kind);
+    if (kind === "explicit") {
+      client.close();
+    } else {
+      latest().end(kind);
+    }
     await vi.advanceTimersByTimeAsync(120_000);
     expect(sockets).toHaveLength(2);
     expect(vi.getTimerCount()).toBe(0);
@@ -222,12 +231,17 @@ describe("socket lifecycle", () => {
         const { client, latest, sockets, createdAt } = fixture();
         let socketsAtClose: number | undefined;
         for (const s of steps) {
-          if (s.kind === "open") latest().open();
-          else if (s.kind === "end") latest().end(s.code);
-          else if (s.kind === "refuse") latest().refuse();
-          else if (s.kind === "heartbeat") latest().dispatchEvent(new Event("heartbeat"));
-          else if (s.kind === "wait") await vi.advanceTimersByTimeAsync(s.ms);
-          else {
+          if (s.kind === "open") {
+            latest().open();
+          } else if (s.kind === "end") {
+            latest().end(s.code);
+          } else if (s.kind === "refuse") {
+            latest().refuse();
+          } else if (s.kind === "heartbeat") {
+            latest().dispatchEvent(new Event("heartbeat"));
+          } else if (s.kind === "wait") {
+            await vi.advanceTimersByTimeAsync(s.ms);
+          } else {
             client.close();
             socketsAtClose ??= sockets.length;
           }
@@ -238,7 +252,9 @@ describe("socket lifecycle", () => {
           const inWindow = createdAt.slice(i).filter((t) => t < start + 1000).length;
           expect(inWindow).toBeLessThanOrEqual(5);
         }
-        if (socketsAtClose !== undefined) expect(sockets).toHaveLength(socketsAtClose);
+        if (socketsAtClose !== undefined) {
+          expect(sockets).toHaveLength(socketsAtClose);
+        }
         client.close();
       }),
       { numRuns: 1000 },
