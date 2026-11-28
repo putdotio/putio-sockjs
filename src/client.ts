@@ -1,4 +1,5 @@
-import { createNanoEvents, type Emitter } from "nanoevents";
+import { createNanoEvents } from "nanoevents";
+import type { Emitter } from "nanoevents";
 import SockJS from "sockjs-client";
 import { DEFAULT_API_URL } from "./constants";
 import createSocketEventHandler, { HEARTBEAT_INTERVAL_IN_SECONDS } from "./socketEventHandler";
