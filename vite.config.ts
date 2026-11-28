@@ -1,3 +1,4 @@
+import uinaf, { env, ignorePatterns } from "@uinaf/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 const runIntegrationTests = process.env.PUTIO_SOCKJS_INTEGRATION === "1";
@@ -10,6 +11,28 @@ const coverageConfig = {
 } as const;
 
 export default defineConfig({
+  lint: {
+    extends: [uinaf],
+    env,
+    ignorePatterns,
+    rules: {
+      "anti-slop/require-readable-spacing": "off",
+      "anti-slop/require-safety-comment-for-type-assertion": "off",
+      curly: "off",
+      "import/consistent-type-specifier-style": "off",
+      "import/no-namespace": "off",
+      "no-console": "off",
+      "no-promise-executor-return": "off",
+      "quality/no-unsafe-dictionary-type": "off",
+      "typescript/consistent-type-imports": "off",
+      "typescript/no-unsafe-argument": "off",
+      "typescript/no-unsafe-type-assertion": "off",
+      "uinaf/no-comments": "off",
+      "unicorn/catch-error-name": "off",
+      "unicorn/consistent-function-scoping": "off",
+      "unicorn/numeric-separators-style": "off",
+    },
+  },
   pack: {
     clean: true,
     dts: true,
