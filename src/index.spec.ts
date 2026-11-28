@@ -1,7 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import * as PutioSocketClient from ".";
 
-test("API Sanity Checks", () => {
+test("API Sanity Checks", async () => {
+  const PutioSocketClient = await import(".");
+
   expect(PutioSocketClient).toMatchInlineSnapshot(`
     {
       "DEFAULT_API_URL": "https://socket.put.io/socket/sockjs",

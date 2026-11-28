@@ -17,14 +17,11 @@ export default defineConfig({
     ignorePatterns,
     rules: {
       "anti-slop/require-safety-comment-for-type-assertion": "off",
-      "import/no-namespace": "off",
       "no-console": "off",
-      "no-promise-executor-return": "off",
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unsafe-argument": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "uinaf/no-comments": "off",
-      "unicorn/consistent-function-scoping": "off",
     },
   },
   pack: {
