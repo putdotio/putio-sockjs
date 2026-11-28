@@ -39,6 +39,7 @@ export const createClientFactoryWithDependencies =
         onStop: stop,
         onConnect: () => {
           connectedAt = Date.now();
+
           if (isReconnect && !stopped) {
             eventEmitter.emit("reconnect");
           }
@@ -49,22 +50,30 @@ export const createClientFactoryWithDependencies =
       if (stopped || reconnectTimer !== undefined) {
         return;
       }
+
       if (connectedAt !== undefined && Date.now() - connectedAt >= STABLE_CONNECTION_MS) {
         reconnectAttempts = 0;
       }
+
       connectedAt = undefined;
+
       if (reconnectAttempts === 10) {
         stop();
+
         return;
       }
+
       // Preserve the previous backoff defaults while owning a cancellable timer.
       const delay = reconnectAttempts === 0 ? 0 : 100 * 2 ** (reconnectAttempts - 1);
       reconnectTimer = setTimeout(() => {
         reconnectTimer = undefined;
+
         if (stopped) {
           return;
         }
+
         reconnectAttempts++;
+
         try {
           socket = createWebSocket(url);
           handler = attach(true);
@@ -84,6 +93,7 @@ export const createClientFactoryWithDependencies =
         if (stopped) {
           return;
         }
+
         stop();
         handler.close();
       },
@@ -93,6 +103,7 @@ export const createClientFactoryWithDependencies =
 const createClientFactory = () => {
   const createEventEmitter = () => createNanoEvents<EventMap>();
   const createWebSocket = (url: string) => new SockJS(url);
+
   return createClientFactoryWithDependencies(createEventEmitter, createWebSocket);
 };
 

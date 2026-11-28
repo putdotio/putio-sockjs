@@ -7,11 +7,13 @@ import { build } from "vite";
 
 const workspace = mkdtempSync(join(tmpdir(), "putio-socket-browser-"));
 let browser;
+
 const assert = (condition, message) => {
   if (!condition) {
     throw new Error(message);
   }
 };
+
 try {
   execFileSync("npm", ["pack", "--pack-destination", workspace], { stdio: "inherit" });
   const tarball = readdirSync(workspace).find((file) => file.endsWith(".tgz"));
@@ -72,21 +74,25 @@ try {
       nextSocket?.(socket);
       nextSocket = undefined;
     });
+
     const waitSocket = (count) => {
       if (sockets.length >= count) {
         return Promise.resolve(sockets[count - 1]);
       }
+
       return new Promise((resolve, reject) => {
         const timer = setTimeout(
           () => reject(new Error(`Missing socket ${count} in ${mode}`)),
           10_000,
         );
+
         nextSocket = (socket) => {
           clearTimeout(timer);
           resolve(socket);
         };
       });
     };
+
     const closeSocket = async (socket, code) => {
       await page.evaluate(() => {
         window.disconnected = new Promise((resolve) => window.client.on("disconnect", resolve));
@@ -94,6 +100,7 @@ try {
       socket.send(`c[${code},"fixture close"]`);
       await page.evaluate(() => window.disconnected);
     };
+
     try {
       await page.goto("https://socket.invalid/");
       await page.addScriptTag({ content: bundle });
@@ -103,6 +110,7 @@ try {
           token: "fixture-token",
           url: "https://socket.invalid/socket",
         });
+
         for (const name of ["connect", "reconnect", "disconnect", "error"]) {
           window.client.on(name, () => window.events.push(name));
         }
@@ -115,6 +123,7 @@ try {
         (await authenticated) === '["fixture-token"]',
         "SockJS authentication payload changed",
       );
+
       if (mode === "explicit") {
         await page.evaluate(() => window.client.close());
       } else if (mode === "terminal") {
@@ -123,6 +132,7 @@ try {
         await closeSocket(initial, 1006);
         await page.clock.runFor(0);
         await waitSocket(2);
+
         if (mode === "cancel-delay") {
           await closeSocket(sockets[1], 1006);
           await page.evaluate(() => window.client.close());
@@ -149,12 +159,16 @@ try {
             await page.clock.runFor(1);
             await waitSocket(attempt + 2);
           }
+
           await closeSocket(sockets[10], 1006);
         }
       }
+
       await page.clock.runFor(120_000);
+
       const expected =
         mode === "backoff" ? 11 : ["cancel-delay", "reconnect-success"].includes(mode) ? 2 : 1;
+
       assert(sockets.length === expected, `Unexpected socket count in ${mode}: ${sockets.length}`);
       assert(pageErrors.length === 0, `Browser errors: ${pageErrors.join("; ")}`);
       console.log(`[pass] installed browser lifecycle: ${mode}`);

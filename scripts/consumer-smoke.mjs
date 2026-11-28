@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 
 const packageDir = process.cwd();
 const nodeExecutable = process.execPath;
+
 const npmCliPath = join(
   dirname(nodeExecutable),
   "..",
@@ -14,6 +15,7 @@ const npmCliPath = join(
   "bin",
   "npm-cli.js",
 );
+
 const typescriptCliPath = join(packageDir, "node_modules", "typescript", "bin", "tsc");
 
 const assert = (condition, message) => {
@@ -178,6 +180,7 @@ const tests = [
           [typescriptCliPath, "--project", "tsconfig.json"],
           tempDir,
         );
+
         assert(
           typecheckResult.status === 0,
           `consumer typecheck failed: ${typecheckResult.stderr || typecheckResult.stdout}`,

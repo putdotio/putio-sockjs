@@ -16,7 +16,6 @@ export default defineConfig({
     env,
     ignorePatterns,
     rules: {
-      "anti-slop/require-readable-spacing": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       "import/consistent-type-specifier-style": "off",
       "import/no-namespace": "off",

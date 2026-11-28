@@ -17,6 +17,7 @@ describe("socket event handler", () => {
     const eventEmitter = createNanoEvents<EventMap>();
     const reconnect = vi.fn();
     const onConnect = vi.fn();
+
     const handler = createSocketEventHandler({
       token: "TOKEN",
       socket,
@@ -24,6 +25,7 @@ describe("socket event handler", () => {
       reconnect,
       onConnect,
     });
+
     return { socket, eventEmitter, reconnect, onConnect, handler };
   };
 
