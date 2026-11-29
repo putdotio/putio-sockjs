@@ -11,8 +11,7 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - "@putdotio/*"
-  - "@uinaf/oxlint-config"
-  - "@uinaf/oxlint-plugin-no-comments"
+  - "@uinaf/*"
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vitest: 5.1.1
