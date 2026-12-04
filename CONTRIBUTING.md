@@ -31,3 +31,9 @@ pnpm exec vp run test:integration
 ```
 
 Connects to the live put.io socket endpoint, so the default gate skips it.
+
+## Pull Requests
+
+Run `pnpm exec vp run verify`, list any targeted smoke checks in the pull
+request template, and follow the [rules](./AGENTS.md#rules) for the public
+surface.

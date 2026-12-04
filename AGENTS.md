@@ -9,15 +9,9 @@ put.io's web app installs it from npm.
 ## Commands
 
 [package.json](./package.json) `scripts` defines every command. Run Vite+
-through the pinned devDependency: `pnpm exec vp`.
-
-A fresh worktree needs no ignored local files:
-
-```bash
-pnpm install
-pnpm exec vp config
-pnpm exec vp run verify
-```
+through the pinned devDependency: `pnpm exec vp`. Fresh worktrees need no
+ignored local files; see [Contributing](./CONTRIBUTING.md) for setup and
+`pnpm exec vp run verify`.
 
 ## Rules
 
@@ -28,8 +22,6 @@ pnpm exec vp run verify
 - Default verification stays credential-free and offline; the live
   `test:integration` smoke stays opt-in. Prefer unit coverage of event parsing
   and reconnect behavior over new live checks.
-- `README.md` is for consumers; contributor workflow goes in
-  `CONTRIBUTING.md`.
 
 ## Proof
 
