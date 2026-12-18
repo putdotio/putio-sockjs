@@ -42,11 +42,11 @@ jobs:
         run: vp run verify
 
       - name: Check Markdown links
-        uses: putdotio/.github/.github/actions/links@282238cf0045e0e362b4d15187b604856e600e55 # v4.2.0
+        uses: putdotio/.github/.github/actions/links@54f2bf9b4146a1be1eacfbc25b493f51da0b38e2 # v5.0.0
 
       - name: Scan secrets and workflows
         if: ${{ !cancelled() }}
-        uses: putdotio/.github/.github/actions/scan@282238cf0045e0e362b4d15187b604856e600e55 # v4.2.0
+        uses: putdotio/.github/.github/actions/scan@54f2bf9b4146a1be1eacfbc25b493f51da0b38e2 # v5.0.0
 
   verify-consumer-surface:
     if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')
@@ -83,6 +83,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: putdotio/.github/.github/workflows/frontend-release-npm.yml@282238cf0045e0e362b4d15187b604856e600e55 # v4.2.0
+    uses: putdotio/.github/.github/workflows/frontend-release-npm.yml@54f2bf9b4146a1be1eacfbc25b493f51da0b38e2 # v5.0.0
     secrets:
       PUTIO_CI_APP_PRIVATE_KEY: ${{ secrets.PUTIO_CI_APP_PRIVATE_KEY }}
