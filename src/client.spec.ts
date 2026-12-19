@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import fc from "fast-check";
+import {
+  array,
+  assert,
+  asyncProperty,
+  constant,
+  constantFrom,
+  integer,
+  oneof,
+  record,
+} from "fast-check";
 import { createNanoEvents } from "nanoevents";
 import { createClientFactoryWithDependencies } from "./client";
 import type { EventMap } from "./types";
@@ -209,37 +218,37 @@ describe("socket lifecycle", () => {
     expect(sockets).toHaveLength(2);
   });
 
-  const step = fc.oneof(
-    { weight: 5, arbitrary: fc.constant({ kind: "open" } as const) },
+  const step = oneof(
+    { weight: 5, arbitrary: constant({ kind: "open" } as const) },
     {
       weight: 5,
-      arbitrary: fc.record({
-        kind: fc.constant("end" as const),
-        code: fc.constantFrom(1001, 1006, 3000),
+      arbitrary: record({
+        kind: constant("end" as const),
+        code: constantFrom(1001, 1006, 3000),
       }),
     },
     {
       weight: 1,
-      arbitrary: fc.record({
-        kind: fc.constant("end" as const),
-        code: fc.constantFrom(1000, 1011, 4000, 4001),
+      arbitrary: record({
+        kind: constant("end" as const),
+        code: constantFrom(1000, 1011, 4000, 4001),
       }),
     },
-    { weight: 1, arbitrary: fc.constant({ kind: "refuse" } as const) },
-    { weight: 1, arbitrary: fc.constant({ kind: "heartbeat" } as const) },
+    { weight: 1, arbitrary: constant({ kind: "refuse" } as const) },
+    { weight: 1, arbitrary: constant({ kind: "heartbeat" } as const) },
     {
       weight: 2,
-      arbitrary: fc.record({
-        kind: fc.constant("wait" as const),
-        ms: fc.oneof(fc.integer({ min: 0, max: 200 }), fc.integer({ min: 0, max: 15_000 })),
+      arbitrary: record({
+        kind: constant("wait" as const),
+        ms: oneof(integer({ min: 0, max: 200 }), integer({ min: 0, max: 15_000 })),
       }),
     },
-    { weight: 1, arbitrary: fc.constant({ kind: "close" } as const) },
+    { weight: 1, arbitrary: constant({ kind: "close" } as const) },
   );
 
   it("rate-limits socket creation while the server keeps flapping, and never creates one after close", async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.array(step, { maxLength: 40, size: "max" }), async (steps) => {
+    await assert(
+      asyncProperty(array(step, { maxLength: 40, size: "max" }), async (steps) => {
         vi.clearAllTimers();
         vi.setSystemTime(0);
         const { client, latest, sockets, createdAt } = fixture();
