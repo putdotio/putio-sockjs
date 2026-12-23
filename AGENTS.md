@@ -35,10 +35,4 @@ ignored local files; see [Contributing](./CONTRIBUTING.md) for setup and
 
 ## Delivery
 
-Pull requests squash-merge to `main`. The squashed commit's type decides
-whether [ci.yml](./.github/workflows/ci.yml) publishes to npm, and npm never
-accepts a published version number again.
-
-- npm Trusted Publishing names workflow `ci.yml` and Environment `release`.
-  Renaming either breaks publishing until a maintainer updates the npm
-  package settings.
+Pull requests squash-merge to `main`.
