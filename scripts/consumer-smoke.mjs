@@ -119,14 +119,14 @@ const tests = [
           JSON.stringify(
             {
               compilerOptions: {
-                module: "NodeNext",
-                moduleResolution: "NodeNext",
+                module: "Node16",
+                moduleResolution: "Node16",
                 noEmit: true,
                 skipLibCheck: true,
                 strict: true,
                 target: "ES2022",
               },
-              include: ["consumer.ts"],
+              include: ["consumer.ts", "consumer.cts"],
             },
             null,
             2,
@@ -164,6 +164,20 @@ const tests = [
             "void createClient;",
             "void config;",
             "void event;",
+            "",
+          ].join("\n"),
+        );
+
+        writeFileSync(
+          join(tempDir, "consumer.cts"),
+          [
+            'import socketClient = require("@putdotio/socket-client");',
+            "",
+            "const createClient: (",
+            "  config: socketClient.PutioSocketClientConfig,",
+            ") => socketClient.PutioSocketClient = socketClient.createPutioSocketClient;",
+            "",
+            "void createClient;",
             "",
           ].join("\n"),
         );
