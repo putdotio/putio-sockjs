@@ -1,4 +1,4 @@
-import uinaf, { env, ignorePatterns, options } from "@uinaf/oxlint-config/vite-plus";
+import uinaf, { env, ignorePatterns } from "@uinaf/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 const runIntegrationTests = process.env.PUTIO_SOCKJS_INTEGRATION === "1";
@@ -8,10 +8,6 @@ export default defineConfig({
     extends: [uinaf],
     env,
     ignorePatterns,
-    options: {
-      ...options,
-      typeCheck: true,
-    },
     overrides: [
       {
         files: ["src/socketEventHandler.ts"],
