@@ -2,7 +2,7 @@ packages:
   - "."
 
 overrides:
-  axios: 1.22.0
+  axios: 1.23.0
   vite: "catalog:"
   vitest: "catalog:"
 
