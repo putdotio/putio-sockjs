@@ -1,6 +1,6 @@
 {
   "name": "@putdotio/socket-client",
-  "version": "5.0.5",
+  "version": "0.0.0",
   "description": "SockJS client for real-time put.io events.",
   "keywords": [
     "put.io",
@@ -53,6 +53,7 @@
     "lint:unused:prod": "vp pack && knip --production --no-gitignore",
     "prepack": "vp pack",
     "test": "vp test",
+    "test:archive": "node ./scripts/consumer-smoke.mjs",
     "test:consumer": "vp pack && node ./scripts/consumer-smoke.mjs",
     "test:integration": "PUTIO_SOCKJS_INTEGRATION=1 vp test run src/client.integration.spec.ts",
     "verify": "vp check . && vp pack && knip && knip --production --no-gitignore && vp test run --coverage",
