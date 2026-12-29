@@ -82,8 +82,6 @@ jobs:
       - verify
       - verify-consumer-surface
     permissions:
-      contents: read
+      contents: write
       id-token: write
-    uses: putdotio/.github/.github/workflows/frontend-release-npm.yml@b592905d4dffd1104c883eff0703fc3034b73e18 # v6.1.0
-    secrets:
-      PUTIO_CI_APP_PRIVATE_KEY: ${{ secrets.PUTIO_CI_APP_PRIVATE_KEY }}
+    uses: uinaf/.github/.github/workflows/publish-npm.yml@84382de586b3ed5f8cd71225ef827879e46ddf95 # v6.3.0
