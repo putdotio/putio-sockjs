@@ -3,8 +3,8 @@ packages:
 
 overrides:
   axios: 1.23.0
-  vite: "catalog:"
-  vitest: "catalog:"
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
 
 allowBuilds:
   es5-ext: true

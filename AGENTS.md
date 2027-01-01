@@ -25,7 +25,7 @@ ignored local files; see [Contributing](./CONTRIBUTING.md) for setup and
 
 ## Proof
 
-- Docs only: `pnpm exec vp check .`.
+- Docs only: `pnpm exec vp check`.
 - Source change: `pnpm exec vp run verify`.
 - Public API, exports, or packaging: also `pnpm exec vp run test:consumer`.
 - Connection lifecycle, backoff, or reconnect ordering: also

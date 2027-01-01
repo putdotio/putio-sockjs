@@ -4,8 +4,9 @@
 
 ```bash
 pnpm install
-pnpm exec vp config
 ```
+
+This also sets up the commit hook, which formats and lints staged files.
 
 ## Checks
 
