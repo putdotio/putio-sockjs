@@ -44,6 +44,48 @@ describe("socket event handler", () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
+  it("rejects frames without a string event type and emits nothing", () => {
+    const { socket, eventEmitter } = fixture();
+    const emit = vi.spyOn(eventEmitter, "emit");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const frames = [
+      "null",
+      "[]",
+      '"message"',
+      '{"value":{"account_active":false}}',
+      '{"type":123,"value":1}',
+      '{"type":null,"value":1}',
+      '{"type":{"name":"user_update"},"value":1}',
+    ];
+
+    for (const data of frames) {
+      socket.onmessage?.(new MessageEvent("message", { data }));
+    }
+
+    expect(warn).toHaveBeenCalledTimes(frames.length);
+
+    for (const [message, error] of warn.mock.calls) {
+      expect(message).toBe("Could not deserialize message payload: ");
+      expect(error).toBeInstanceOf(Error);
+    }
+
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it("delivers unknown event types and extra fields unchanged", () => {
+    const { socket, eventEmitter } = fixture();
+    const emit = vi.spyOn(eventEmitter, "emit");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    socket.onmessage?.(
+      new MessageEvent("message", {
+        data: '{"type":"future_event","value":{"id":1},"extra":"ignored"}',
+      }),
+    );
+    expect(emit).toHaveBeenCalledWith("future_event", { id: 1 });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("resets heartbeat and reconnects once despite overlapping error/close callbacks", () => {
     const { socket, reconnect } = fixture();
     socket.open();

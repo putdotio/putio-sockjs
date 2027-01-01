@@ -12,16 +12,7 @@ export default defineConfig({
       {
         files: ["src/socketEventHandler.ts"],
         rules: {
-          "anti-slop/require-safety-comment-for-type-assertion": "off",
           "no-console": "off",
-          "typescript/no-unsafe-argument": "off",
-          "typescript/no-unsafe-type-assertion": "off",
-        },
-      },
-      {
-        files: ["src/types/socketEvents.ts"],
-        rules: {
-          "quality/no-unsafe-dictionary-type": "off",
         },
       },
       {

@@ -9,6 +9,22 @@ const HEARTBEAT_LATENCY_ASSUMPTION_IN_SECONDS = 2;
 const HEARTBEAT_TIMER =
   (HEARTBEAT_INTERVAL_IN_SECONDS + HEARTBEAT_LATENCY_ASSUMPTION_IN_SECONDS) * 1000;
 
+type SocketEventEnvelope = {
+  type: string;
+  value?: unknown;
+};
+
+type SocketEventEmitter = {
+  emit(event: string, value: SocketEvent["value"]): void;
+};
+
+const isSocketEventEnvelope = (value: unknown): value is SocketEventEnvelope =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  "type" in value &&
+  typeof value.type === "string";
+
 const createSocketEventHandler = ({
   token,
   socket,
@@ -52,6 +68,7 @@ const createSocketEventHandler = ({
     }
 
     cleanup();
+    // SAFETY: closing SockJS is asynchronous, so keep only its final disconnect event.
     socket.onclose = (event) => {
       socket.onclose = null;
       eventEmitter.emit(EVENT_TYPE.DISCONNECT, event);
@@ -116,14 +133,22 @@ const createSocketEventHandler = ({
     }
   };
 
-  socket.onmessage = (e) => {
+  socket.onmessage = (e: MessageEvent<string>) => {
     if (!active) {
       return;
     }
 
     try {
-      const data = JSON.parse(e.data) as SocketEvent;
-      eventEmitter.emit(data.type, data.value);
+      const data: unknown = JSON.parse(e.data);
+
+      if (!isSocketEventEnvelope(data)) {
+        throw new Error("Message payload is not a socket event envelope");
+      }
+
+      // SAFETY: nanoevents dispatches any event name at runtime, and servers send event types newer than this client.
+      const emitter: SocketEventEmitter = eventEmitter;
+
+      emitter.emit(data.type, data.value);
     } catch (error) {
       console.warn(`Could not deserialize message payload: `, error);
     }
